@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#153e35">
+  <meta name="description" content="FoodPick 校園美食探索：篩選、抽籤、每日與每週任務、圖鑑與評分、店家管理。">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="assets/style.css">
+  <title>FoodPick｜校園美食探險 V2</title>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <span class="brand-mark">✦</span>
+      <div>
+        <strong>FoodPick</strong>
+        <small id="user-greeting">校園美食探險</small>
+      </div>
+    </div>
+    <div class="level" id="level">LV 1 · 0 XP</div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="eyebrow">YOUR DAILY FOOD ADVENTURE</div>
+      <h1>今天，吃點<br><em>不一樣的。</em></h1>
+      <p>從一頓午餐開始，累積你的校園美食探索旅程。</p>
+      <div class="hero-stats">
+        <div><b id="stat-visits">0</b><span>探索次數</span></div>
+        <div><b id="stat-unique">0</b><span>解鎖店家</span></div>
+        <div><b id="stat-xp">0</b><span>冒險 XP</span></div>
+      </div>
+    </section>
+
+    <div id="alert" class="alert hidden" role="alert"></div>
+
+    <!-- Panel 1: 找美食 -->
+    <section id="panel-discover" class="panel active">
+      <div class="heading">
+        <div><small>STEP 01</small><h2>今天想吃什麼？</h2></div>
+        <span class="pill" id="active-mission-pill">依需求篩選</span>
+      </div>
+      <div class="filters">
+        <label>今天有多餓？
+          <div class="hunger-options">
+            <button type="button" class="hunger" data-hunger="light">🥗<span>有點餓</span></button>
+            <button type="button" class="hunger selected" data-hunger="medium">🍚<span>普通餓</span></button>
+            <button type="button" class="hunger" data-hunger="heavy">🍲<span>非常餓</span></button>
+          </div>
+        </label>
+        <div class="filter-grid">
+          <label>預算上限
+            <select id="budget">
+              <option value="0">不限預算</option>
+              <option value="100">NT$ 100</option>
+              <option value="150" selected>NT$ 150</option>
+              <option value="200">NT$ 200</option>
+              <option value="300">NT$ 300</option>
+            </select>
+          </label>
+          <label>步行時間
+            <select id="walk">
+              <option value="0">不限時間</option>
+              <option value="5">5 分鐘內</option>
+              <option value="10" selected>10 分鐘內</option>
+              <option value="15">15 分鐘內</option>
+              <option value="20">20 分鐘內</option>
+            </select>
+          </label>
+        </div>
+        <label>料理類型
+          <select id="category"><option value="">所有料理</option></select>
+        </label>
+        <label class="checkline">
+          <input id="new-only" type="checkbox"> 只看還沒探索過的店
+        </label>
+      </div>
+      <div class="result-head">
+        <strong id="count">0 家候選餐廳</strong>
+        <button id="pick" class="primary" type="button">🎲 幫我抽一家</button>
+      </div>
+      <p class="micro" style="margin-top:0">點擊下方任意餐廳卡片，也可直接查看詳情、開 Google Maps 導航或回報用餐。</p>
+      <div id="restaurant-list" class="restaurant-list"></div>
+    </section>
+
+    <!-- Panel 2: 任務 -->
+    <section id="panel-missions" class="panel">
+      <div class="heading">
+        <div><small>DAILY QUESTS</small><h2>今天的探索任務</h2></div>
+        <span class="pill" id="today"></span>
+      </div>
+      <p class="hint">選擇一項每日任務，再去「找美食」挑選符合條件的餐廳，用餐後回報即可獲得額外 XP。</p>
+      <div id="mission-list" class="stack"></div>
+
+      <div class="heading" style="margin-top:28px">
+        <div><small>WEEKLY CHALLENGES</small><h2>本週進階挑戰</h2></div>
+        <span class="pill" id="week-label">自動累計</span>
+      </div>
+      <div id="weekly-list" class="stack"></div>
+      <p class="micro">每日任務依台灣時間午夜更新；每週挑戰於每週一重置，回報用餐時會自動累計進度。</p>
+    </section>
+
+    <!-- Panel 3: 圖鑑 -->
+    <section id="panel-collection" class="panel">
+      <div class="heading">
+        <div><small>MY COLLECTION</small><h2>美食探索圖鑑</h2></div>
+        <span class="pill" id="collection-count">0 / 0</span>
+      </div>
+      <div id="collection-list" class="collection"></div>
+      <h3>最近的探索紀錄與心得</h3>
+      <div id="history-list" class="stack"></div>
+    </section>
+
+    <!-- Panel 4: 成就 -->
+    <section id="panel-badges" class="panel">
+      <div class="heading">
+        <div><small>ADVENTURE REWARDS</small><h2>成就與徽章</h2></div>
+      </div>
+      <div class="xp-meter">
+        <div><strong id="progress-level">LV 1</strong><span id="progress-label">距離下一級還差 250 XP</span></div>
+        <div class="bar"><i id="progress-bar"></i></div>
+      </div>
+      <div id="badge-list" class="badges"></div>
+      <p class="micro">完成用餐紀錄 +30 XP；首次解鎖餐廳再 +20 XP；完成每日或每週任務另加任務 XP。相同店家每天限記錄一次。</p>
+    </section>
+
+    <!-- Panel 5: 帳號與店家管理 -->
+    <section id="panel-manage" class="panel">
+      <div class="heading">
+        <div><small>ACCOUNT &amp; DATA</small><h2>帳號與店家管理</h2></div>
+      </div>
+
+      <div class="card-box" id="account-box">
+        <h3>👤 探險家帳號</h3>
+        <p class="hint" id="account-status">目前為訪客模式。註冊帳號可保留現有 XP 與圖鑑，方便跨裝置登入。</p>
+        <div id="auth-forms">
+          <div class="form-grid">
+            <input id="auth-user" type="text" placeholder="帳號（英數 3~30 碼）" autocomplete="username">
+            <input id="auth-pass" type="password" placeholder="密碼（至少 4 碼）" autocomplete="current-password">
+            <input id="auth-name" type="text" placeholder="顯示暱稱（註冊時選填）">
+          </div>
+          <div class="btn-row">
+            <button id="btn-login" class="secondary" type="button">登入帳號</button>
+            <button id="btn-register" class="primary" type="button">註冊並綁定目前紀錄</button>
+          </div>
+        </div>
+        <div id="auth-logged" class="hidden">
+          <button id="btn-logout" class="secondary" type="button">登出（切回訪客）</button>
+        </div>
+      </div>
+
+      <div class="card-box" style="margin-top:18px">
+        <h3 id="form-rest-title">🏪 新增校園周邊真實餐廳</h3>
+        <input id="rest-id" type="hidden">
+        <div class="form-grid">
+          <input id="rest-name" type="text" placeholder="餐廳名稱（例：石牌無名手工蛋餅）">
+          <div class="filter-grid">
+            <input id="rest-cat" type="text" placeholder="料理類型（例：麵食、便當）" list="cat-suggestions">
+            <datalist id="cat-suggestions">
+              <option value="麵食"><option value="便當"><option value="飯類"><option value="輕食"><option value="早午餐"><option value="火鍋"><option value="小吃">
+            </datalist>
+            <select id="rest-fullness">
+              <option value="light">份量：輕量</option>
+              <option value="medium" selected>份量：一般</option>
+              <option value="heavy">份量：大份量</option>
+            </select>
+          </div>
+          <div class="filter-grid">
+            <input id="rest-price" type="number" min="1" placeholder="參考價格（NT$）">
+            <input id="rest-walk" type="number" min="1" placeholder="步行分鐘數">
+          </div>
+          <input id="rest-addr" type="text" placeholder="地址或商圈備註（選填）">
+          <input id="rest-map" type="url" placeholder="Google Maps 連結（選填，留空將自動搜尋）">
+          <input id="rest-desc" type="text" placeholder="招牌菜或簡介（選填）">
+        </div>
+        <div class="btn-row">
+          <button id="btn-save-rest" class="primary" type="button">儲存餐廳</button>
+          <button id="btn-cancel-rest" class="secondary hidden" type="button">取消編輯</button>
+        </div>
+      </div>
+
+      <h3>目前餐廳清單（可編輯或移除）</h3>
+      <div id="manage-rest-list" class="stack"></div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="主選單">
+    <button class="nav selected" data-panel="discover">🍜<span>找美食</span></button>
+    <button class="nav" data-panel="missions">🧭<span>任務</span></button>
+    <button class="nav" data-panel="collection">📖<span>圖鑑</span></button>
+    <button class="nav" data-panel="badges">🏅<span>成就</span></button>
+    <button class="nav" data-panel="manage">⚙️<span>管理</span></button>
+  </nav>
+</div>
+
+<!-- 餐廳詳情 / 抽籤結果 Modal -->
+<div id="modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal-card">
+    <button id="close-modal" class="modal-close" type="button" aria-label="關閉">✕</button>
+    <small class="eyebrow" id="modal-eyebrow">YOUR FOOD PICK</small>
+    <div class="prize" id="modal-emoji">✦</div>
+    <h2 id="modal-title"></h2>
+    <p id="modal-info"></p>
+    <p id="modal-desc" class="micro"></p>
+    <a id="modal-map-link" class="map-btn" href="#" target="_blank" rel="noopener">📍 開啟 Google Maps 導航</a>
+    <div id="modal-mission" class="modal-mission"></div>
+
+    <div class="visit-form">
+      <div class="stars" id="star-picker" aria-label="評分">
+        <button type="button" data-star="1">★</button>
+        <button type="button" data-star="2">★</button>
+        <button type="button" data-star="3">★</button>
+        <button type="button" data-star="4">★</button>
+        <button type="button" data-star="5">★</button>
+      </div>
+      <input id="visit-note" type="text" maxlength="250" placeholder="寫一句用餐心得（選填，例：湯頭很濃！）">
+    </div>
+
+    <button id="record-visit" class="primary wide" type="button">🍴 我真的吃過了，完成探索</button>
+    <p class="micro">請實際用餐後再確認。此版本採自行回報，不會追蹤 GPS。</p>
+  </div>
+</div>
+
+<script src="assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+﻿asset_id,file_path,type,description,source,license,verified_date,is_demo
+A01,icons/icon-192.png,image/png,PWA 應用程式圖示 (192x192),專案自製生成,專題原創使用,2026-12-03,0
+A02,icons/icon-512.png,image/png,PWA 應用程式圖示 (512x512),專案自製生成,專題原創使用,2026-12-03,0
+A03,assets/style.css,text/css,手機優先響應式 UI 樣式表,專案自製撰寫,專題原創使用,2026-12-03,0
+A04,assets/app.js,application/javascript,前端篩選、抽籤、任務與互動邏輯,專案自製撰寫,專題原創使用,2026-12-03,0
+A05,data/restaurants.json,application/json,石牌校區周邊餐廳清單（目前為示範測試資料，待替換為實地查核資料）,內部虛構測試資料,僅供開發測試,2026-12-03,1
+A06,manifest.webmanifest,application/manifest+json,PWA 安裝設定檔,專案自製撰寫,專題原創使用,2026-12-03,0
