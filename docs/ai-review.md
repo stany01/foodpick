@@ -12,6 +12,7 @@
 | R02 | 2026-12-03 | 開發可行性與時程 | 剩餘開發時間約一個多月，若納入 GPS 到訪驗證、背景計步與生成式 AI 恐無法如期完成。 | 縮減為 PWA MVP，以「我真的吃過了」自行回報代替 GPS，以規則模板產生每日任務。 | `docs/requirements.md`、`api/functions.php`（`ensureMissions`） |
 | R03 | 2026-12-03 | F01 / F02 / F03 例外處理 | 篩選無結果（0 家）時，個人轉盤與多人投票兩條流程都缺少候選店家。 | 在篩選頁提供修改條件提示，且候選清單為空時強制停用抽籤與開房按鈕。 | `docs/requirements.md`（F01～F03 例外情境）、`assets/app.js`（`$('#pick').disabled = !rows.length`） |
 | R04 | 2026-12-03 | F03 多人共享投票架構 | 分享連結須讓不同裝置讀到同一組店家與票數，不能使用單機 `localStorage`。 | 改以 MySQL `vote_rooms` 保存開房當下的候選清單快照（`candidate_ids_json`），並以 `room_code` 讀取、以 `voter_token` 防重複投票、平手時提供加抽。 | `docs/requirements.md`（F03）、`docs/design.md`（第 3.2 節）、`docs/tasks.md`（T04、T05） |
+| R06 | 2026-12-03 | 團隊資料庫同步 | 本機 XAMPP MySQL 無法跨電腦即時互通，組員新增餐廳需手動匯出匯入。 | 改採「程式碼走 GitHub、資料走雲端共用 MySQL」架構；於 `db.php` 加入 SSL 支援，並以 `config.local.php` 隔離帳密（不進 Git）。 | `src/api/db.php`、`src/api/config.local.php.example`、`.gitignore` |
 | R05 | 2026-12-03 | 餐廳資料一致性 | 步行時間若無統一基準，不同組員填寫的分鐘數無法公平比較；且未查核店家不可混充真實資料。 | 統一以「國北護石牌校區校門口」為出發點，於 `data/restaurants.json` 記錄來源與查核日期，並將示範資料明確標示 `示範｜` 與 `is_demo`。 | `data/restaurants.json`、`AGENTS.md`（第 3 節）、`assets/asset-manifest.csv` |
 
 ---

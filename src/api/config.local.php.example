@@ -1,0 +1,11 @@
+<?php
+// 【組員設定範例】請將此檔複製並重新命名為 config.local.php，填入組長提供的雲端 MySQL 資訊。
+// 注意：config.local.php 已列入 .gitignore，不會被推送到 GitHub。
+return [
+    'host' => 'gateway01.ap-northeast-1.prod.aws.tidbcloud.com',
+    'port' => '4000',
+    'database' => 'foodpick',
+    'username' => '你的雲端帳號',
+    'password' => '你的雲端密碼',
+    'ssl' => true,
+];

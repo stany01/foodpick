@@ -12,10 +12,18 @@ function db(): PDO {
         $cfg['port'],
         $cfg['database']
     );
-    $pdo = new PDO($dsn, $cfg['username'], $cfg['password'], [
+    $options = [
         PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
         PDO::ATTR_EMULATE_PREPARES => false,
-    ]);
+    ];
+    // 支援免費雲端 MySQL（如 TiDB Cloud / Aiven）強制 SSL 連線
+    if (!empty($cfg['ssl'])) {
+        $options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = false;
+        if (!empty($cfg['ssl_ca']) && is_file($cfg['ssl_ca'])) {
+            $options[PDO::MYSQL_ATTR_SSL_CA] = $cfg['ssl_ca'];
+        }
+    }
+    $pdo = new PDO($dsn, $cfg['username'], $cfg['password'], $options);
     return $pdo;
 }
