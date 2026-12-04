@@ -1,4 +1,3 @@
-src/api/config.local.php
 api/config.local.php
 .DS_Store
 *.log

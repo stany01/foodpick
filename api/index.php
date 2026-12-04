@@ -21,7 +21,7 @@ try {
 
     if ($_SERVER['REQUEST_METHOD'] === 'GET' && $action === 'bootstrap') {
         if (empty($_SESSION['csrf'])) $_SESSION['csrf'] = bin2hex(random_bytes(24));
-        respond(['ok' => true, 'csrf' => $_SESSION['csrf'], 'data' => snapshot($pdo, $user)]);
+        respond(['ok' => true, 'csrf' => $_SESSION['csrf'], 'is_admin' => !empty($_SESSION['is_admin']), 'data' => snapshot($pdo, $user)]);
     }
 
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -171,8 +171,35 @@ try {
         respond(['ok' => true, 'message' => '已登出，切換回訪客模式', 'data' => snapshot($pdo, $user)]);
     }
 
-    // 5. 新增或編輯餐廳
+    // 4-1. 管理員驗證登入（新增／修改／移除餐廳用）
+    if ($action === 'admin_login') {
+        $cfg = loadConfig();
+        $expectedUser = (string)($cfg['admin_user'] ?? '');
+        $expectedPass = (string)($cfg['admin_pass'] ?? '');
+        $inUser = trim((string)($body['username'] ?? ''));
+        $inPass = (string)($body['password'] ?? '');
+
+        if ($expectedUser === '' || $expectedPass === '') {
+            respond(['error' => '系統尚未設定管理員帳密，請檢查 config.local.php'], 500);
+        }
+        if (!hash_equals($expectedUser, $inUser) || !hash_equals($expectedPass, $inPass)) {
+            respond(['error' => '管理員帳號或密碼錯誤'], 401);
+        }
+        $_SESSION['is_admin'] = true;
+        respond(['ok' => true, 'is_admin' => true, 'message' => '管理員驗證成功，現在可以新增或修改餐廳！']);
+    }
+
+    // 4-2. 管理員登出
+    if ($action === 'admin_logout') {
+        unset($_SESSION['is_admin']);
+        respond(['ok' => true, 'is_admin' => false, 'message' => '已登出管理員模式']);
+    }
+
+    // 5. 新增或編輯餐廳（需管理員驗證）
     if ($action === 'save_restaurant') {
+        if (empty($_SESSION['is_admin'])) {
+            respond(['error' => '請先通過管理員驗證，才能新增或修改餐廳'], 401);
+        }
         $id = !empty($body['id']) ? filter_var($body['id'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) : null;
         $name = trim((string)($body['name'] ?? ''));
         $category = trim((string)($body['category'] ?? ''));
@@ -200,8 +227,11 @@ try {
         respond(['ok' => true, 'message' => $msg, 'data' => snapshot($pdo, $user)]);
     }
 
-    // 6. 停用（隱藏）餐廳
+    // 6. 停用（隱藏）餐廳（需管理員驗證）
     if ($action === 'delete_restaurant') {
+        if (empty($_SESSION['is_admin'])) {
+            respond(['error' => '請先通過管理員驗證，才能移除餐廳'], 401);
+        }
         $id = filter_var($body['id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
         if (!$id) respond(['error' => '缺少餐廳編號'], 422);
         $stmt = $pdo->prepare('UPDATE restaurants SET is_active = 0 WHERE id = ?');

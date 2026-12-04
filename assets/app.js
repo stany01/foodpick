@@ -1,5 +1,5 @@
 'use strict';
-let data = null, csrf = '', hunger = 'medium', activeMission = null, currentRestaurant = null, selectedStar = 5;
+let data = null, csrf = '', isAdmin = false, hunger = 'medium', activeMission = null, currentRestaurant = null, selectedStar = 5;
 const $ = s => document.querySelector(s);
 const $$ = s => document.querySelectorAll(s);
 const em = {麵食:'🍜', 便當:'🍱', 飯類:'🍛', 輕食:'🥗', 早午餐:'🥪', 火鍋:'🍲', 小吃:'🥟'};
@@ -199,6 +199,18 @@ function renderManage() {
     $('#auth-logged').classList.remove('hidden');
   }
 
+  if (isAdmin) {
+    $('#admin-status').textContent = '已通過管理員驗證，現在可以新增、編輯或移除餐廳資料。';
+    $('#admin-login-form').classList.add('hidden');
+    $('#admin-logged').classList.remove('hidden');
+    $('#admin-manage-area').classList.remove('hidden');
+  } else {
+    $('#admin-status').textContent = '新增、編輯或移除餐廳需先驗證管理員帳密，避免一般使用者誤改資料。';
+    $('#admin-login-form').classList.remove('hidden');
+    $('#admin-logged').classList.add('hidden');
+    $('#admin-manage-area').classList.add('hidden');
+  }
+
   $('#manage-rest-list').innerHTML = data.restaurants.map(r => `<div class="manage-row">
     <div>
       <strong>${escapeHtml(r.name)}</strong>
@@ -321,6 +333,7 @@ async function boot() {
   try {
     let r = await api();
     csrf = r.csrf;
+    isAdmin = Boolean(r.is_admin);
     data = r.data;
     renderAll();
     if (data.restaurants.some(x => Number(x.is_demo) === 1)) {
@@ -402,6 +415,31 @@ $('#btn-logout').onclick = async () => {
     const out = await api('logout', {});
     data = out.data;
     renderAll();
+    alertMsg(out.message);
+  } catch (e) { alertMsg(e.message); }
+};
+
+// 管理員驗證按鈕
+async function doAdminLogin() {
+  try {
+    const out = await api('admin_login', {
+      username: $('#admin-user').value,
+      password: $('#admin-pass').value,
+    });
+    isAdmin = Boolean(out.is_admin);
+    $('#admin-pass').value = '';
+    renderManage();
+    alertMsg(out.message);
+  } catch (e) { alertMsg(e.message); }
+}
+$('#btn-admin-login').onclick = doAdminLogin;
+$('#admin-pass').addEventListener('keydown', e => { if (e.key === 'Enter') doAdminLogin(); });
+$('#btn-admin-logout').onclick = async () => {
+  try {
+    const out = await api('admin_logout', {});
+    isAdmin = false;
+    resetRestForm();
+    renderManage();
     alertMsg(out.message);
   } catch (e) { alertMsg(e.message); }
 };

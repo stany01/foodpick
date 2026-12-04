@@ -1,4 +1,4 @@
-const CACHE = 'foodpick-static-v2';
+const CACHE = 'foodpick-static-v3';
 const STATIC = [
   './',
   './index.html',

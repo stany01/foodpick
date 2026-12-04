@@ -152,6 +152,24 @@
         </div>
       </div>
 
+      <div class="card-box" id="admin-auth-box" style="margin-top:18px">
+        <h3>🔐 店家管理員驗證</h3>
+        <p class="hint" id="admin-status">新增、編輯或移除餐廳需先驗證管理員帳密，避免一般使用者誤改資料。</p>
+        <div id="admin-login-form">
+          <div class="form-grid">
+            <input id="admin-user" type="text" placeholder="管理員帳號" autocomplete="off">
+            <input id="admin-pass" type="password" placeholder="管理員密碼" autocomplete="off">
+          </div>
+          <div class="btn-row">
+            <button id="btn-admin-login" class="primary" type="button">驗證管理員身分</button>
+          </div>
+        </div>
+        <div id="admin-logged" class="hidden">
+          <button id="btn-admin-logout" class="secondary" type="button">登出管理員模式</button>
+        </div>
+      </div>
+
+      <div id="admin-manage-area" class="hidden">
       <div class="card-box" style="margin-top:18px">
         <h3 id="form-rest-title">🏪 新增校園周邊真實餐廳</h3>
         <input id="rest-id" type="hidden">
@@ -184,6 +202,7 @@
 
       <h3>目前餐廳清單（可編輯或移除）</h3>
       <div id="manage-rest-list" class="stack"></div>
+      </div>
     </section>
   </main>
 
